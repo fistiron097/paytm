@@ -52,7 +52,7 @@ router.post("/signup", async (req, res) => {
     //------- Create a new account------------
     await Account.create({
       userId,
-      balance: 1 + Math.random() * 10000,
+      balance: (1 + Math.random() * 10000).toFixed(2),
     });
 
     // modern day tech: - Signup → account created → token sent back → user is logged in ✅
@@ -188,3 +188,32 @@ router.get("/bulk", async (req, res) => {
 });
 
 module.exports = router;
+
+//--------- GET USER BY ID (TRANSFER PAGE) ---------
+router.get("/:id", async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).select(
+      "firstName lastName username",
+    );
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      user: {
+        firstName: user.firstName,
+        lastName: user.lastName,
+        username: user.username,
+      },
+    });
+  } catch (error) {
+    console.log(error);
+
+    return res.status(400).json({
+      message: "Invalid user ID",
+    });
+  }
+});

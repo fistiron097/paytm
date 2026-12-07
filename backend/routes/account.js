@@ -8,7 +8,7 @@ const router = express.Router();
 router.get("/balance", authMiddleware, async (req, res) => {
   const account = await Account.findOne({
     userId: req.userId,
-  });
+  }).populate("userId");
 
   if (!account) {
     return res.status(404).json({
@@ -18,6 +18,7 @@ router.get("/balance", authMiddleware, async (req, res) => {
 
   return res.status(200).json({
     balance: account.balance,
+    user: account.userId,
   });
 });
 
